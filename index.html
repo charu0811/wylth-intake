@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Wylth Studio — Client Intake Questionnaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --teal:#00BAB2; --charcoal:#30302F; --beige:#FEE9DF; --rust:#C2472E;
+    --ink:#30302F;
+    --line:rgba(48,48,47,.14);
+    --line-strong:rgba(48,48,47,.25);
+    --line-soft:rgba(48,48,47,.12);
+    --muted:rgba(48,48,47,.62);
+    --muted-soft:rgba(48,48,47,.45);
+    --card-bg:#FFFFFF;
+    --teal-tint:rgba(0,186,178,.07);
+    --rust-tint:rgba(194,71,46,.08);
+    --font-display:'Fraunces',serif;
+    --font-body:'Inter',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{min-height:100%;}
+  body{
+    font-family:var(--font-body);color:var(--ink);background:var(--beige);
+    position:relative;-webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:var(--font-display);font-weight:400;color:var(--charcoal);}
+  em.t{font-style:italic;color:var(--teal);font-weight:400;}
+  em.r{font-style:italic;color:var(--rust);font-weight:400;}
+  a{color:var(--teal);text-decoration:underline;}
+  button{font-family:var(--font-body);}
+
+  .bg-decor{
+    position:fixed;inset:0;z-index:-1;background-color:var(--beige);
+    background-image:
+      radial-gradient(circle at 16% 8%, rgba(0,186,178,0.07) 0%, transparent 55%),
+      radial-gradient(circle at 88% 85%, rgba(48,48,47,0.05) 0%, transparent 55%);
+  }
+  .bg-decor::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity:.45;mix-blend-mode:multiply;
+  }
+  #progress{position:fixed;top:0;left:0;height:3px;background:var(--teal);z-index:90;transition:width .4s ease;}
+
+  /* ===== Topbar ===== */
+  .topbar{max-width:860px;margin:0 auto;padding:clamp(18px,3.5vw,30px) clamp(18px,4vw,36px) 0;}
+  .topbar-inner{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;}
+  .brand svg{height:24px;width:auto;display:block;}
+  .pill{
+    font:500 9px 'Inter';letter-spacing:.22em;text-transform:uppercase;color:rgba(48,48,47,.85);
+    border:1px solid var(--line-strong);border-radius:2px;padding:7px 12px;
+    background:rgba(48,48,47,.03);white-space:nowrap;flex-shrink:0;
+  }
+
+  /* ===== Progress chrome ===== */
+  .progress-wrap{max-width:860px;margin:0 auto;padding:20px clamp(18px,4vw,36px) 0;}
+  .steprail{display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;}
+  .steprail::-webkit-scrollbar{height:3px;}
+  .steprail::-webkit-scrollbar-thumb{background:var(--line-strong);}
+  .steprail .n{
+    font:500 11.5px 'Inter';letter-spacing:.03em;color:var(--muted-soft);
+    flex-shrink:0;padding-bottom:6px;border-bottom:2px solid transparent;cursor:default;white-space:nowrap;
+  }
+  .steprail .n.completed{color:var(--charcoal);cursor:pointer;border-bottom-color:var(--line-strong);}
+  .steprail .n.active{color:var(--teal);font-weight:700;border-bottom-color:var(--teal);}
+
+  .prog .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;gap:10px;}
+  .prog .top .lab{font:600 10px 'Inter';letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+  .prog .top .val{font:italic 500 19px 'Fraunces';color:var(--rust);}
+  .prog .track{height:6px;background:rgba(48,48,47,.1);border-radius:3px;overflow:hidden;}
+  .prog .fill{height:100%;background:var(--teal);border-radius:3px;transition:width .4s ease;}
+  .prog .bot{display:flex;justify-content:space-between;margin-top:9px;}
+  .prog .bot .s{font:600 9.5px 'Inter';letter-spacing:.16em;text-transform:uppercase;color:var(--muted-soft);}
+  .prog .bot .i{font:italic 500 14px 'Fraunces';color:var(--teal);}
+
+  /* ===== Shell / card ===== */
+  .form-shell{max-width:860px;margin:0 auto;padding:18px clamp(18px,4vw,36px) 160px;}
+  .card{
+    background:var(--card-bg);border:1px solid var(--line-strong);
+    box-shadow:0 18px 44px rgba(48,48,47,.10);padding:clamp(26px,5vw,52px);
+  }
+  .step{display:none;}
+  .step.active{display:block;animation:riseIn .5s cubic-bezier(.2,.7,.3,1) both;}
+  @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion:reduce){.step.active{animation:none;}}
+
+  .eyebrow{font:600 11px 'Inter';letter-spacing:.28em;text-transform:uppercase;color:var(--teal);margin-bottom:16px;}
+  .step-head h2{font:400 clamp(27px,4vw,37px)/1.18 'Fraunces';letter-spacing:-.01em;margin-bottom:10px;}
+  .step-sub{font:500 14px/1.62 'Inter';color:var(--muted);display:block;margin-bottom:30px;max-width:560px;}
+
+  .divider{display:flex;align-items:center;gap:14px;margin:34px 0 22px;}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line);}
+  .divider span{font:600 9.5px 'Inter';letter-spacing:.26em;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
+  .divider:first-of-type{margin-top:0;}
+
+  .block-title{font:500 15.5px 'Fraunces';color:var(--charcoal);margin-bottom:16px;}
+  .info-note{
+    background:var(--teal-tint);border:1px solid rgba(0,186,178,.22);padding:16px 18px;
+    font:500 13.5px/1.6 'Inter';color:var(--charcoal);margin-bottom:24px;
+  }
+  .info-note strong{font-weight:700;}
+
+  /* ===== Fields ===== */
+  .field{margin-bottom:22px;}
+  .field label, fieldset.choice-group legend{
+    display:block;font:600 13.5px 'Inter';color:var(--charcoal);margin-bottom:6px;
+  }
+  fieldset.choice-group legend{padding:0;}
+  .req{color:var(--rust);margin-left:3px;}
+  .field-hint{font:italic 400 13px 'Fraunces';color:var(--muted);margin:0 0 10px;display:block;}
+  .char-count{font:500 11px 'Inter';color:var(--muted-soft);text-align:right;margin-top:5px;}
+
+  input[type=text],input[type=email],input[type=url],input[type=tel],input[type=date],input[type=number],textarea,select{
+    width:100%;padding:13px 14px;border:1px solid var(--line-strong);border-radius:2px;
+    font:500 14.5px 'Inter';color:var(--ink);background:#fff;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  textarea{resize:vertical;min-height:84px;font-family:'Inter';}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(0,186,178,.15);}
+  input::placeholder,textarea::placeholder{color:rgba(48,48,47,.35);}
+  select{appearance:none;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="9"><path d="M1 1l6 6 6-6" stroke="%237C7A75" stroke-width="1.6" fill="none" fill-rule="evenodd"/></svg>');background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+
+  .field.invalid input,.field.invalid textarea,.field.invalid select,
+  .choice-group.invalid .choice-grid,.file-input.invalid .file-btn{
+    border-color:var(--rust)!important;box-shadow:0 0 0 2px var(--rust-tint)!important;
+  }
+  .choice-group.invalid .choice-grid{border:1px solid var(--rust);padding:8px;}
+  .field-error{display:none;color:var(--rust);font:600 12.5px 'Inter';margin-top:7px;}
+  .field.invalid .field-error,.choice-group.invalid .field-error{display:block;}
+
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .field-row.cols-3{grid-template-columns:1fr 1fr 1fr;}
+  @media (max-width:640px){.field-row,.field-row.cols-3{grid-template-columns:1fr;}}
+
+  /* ===== Choice tiles ===== */
+  fieldset.choice-group{border:none;padding:0;margin:0 0 24px;}
+  .choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;}
+  .choice-tile{
+    display:flex;align-items:flex-start;gap:10px;padding:13px 14px;
+    border:1px solid var(--line-strong);border-radius:2px;
+    cursor:pointer;font:500 13.6px 'Inter';color:var(--ink);background:#fff;
+    transition:all .15s;line-height:1.35;
+  }
+  .choice-tile:hover{border-color:var(--teal);}
+  .choice-tile input{accent-color:var(--teal);width:16px;height:16px;flex-shrink:0;margin-top:1px;}
+  .choice-tile.selected{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);font-weight:700;background:var(--teal-tint);}
+
+  /* ===== Color pair ===== */
+  .color-field{display:flex;align-items:center;gap:10px;}
+  .color-swatch{width:42px;height:42px;border:1px solid var(--line-strong);flex-shrink:0;background:repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 10px 10px;}
+
+  /* ===== File inputs ===== */
+  .file-input{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .file-btn{
+    display:inline-flex;align-items:center;gap:8px;padding:11px 18px;
+    border:1px dashed var(--line-strong);border-radius:2px;
+    background:rgba(48,48,47,.02);color:var(--teal);font:600 12px 'Inter';letter-spacing:.04em;
+    cursor:pointer;transition:all .15s;white-space:nowrap;
+  }
+  .file-btn:hover{border-color:var(--teal);background:var(--teal-tint);}
+  .file-name{font:500 12.6px 'Inter';color:var(--muted);word-break:break-word;}
+  .file-name.has-file{color:var(--teal);font-weight:600;}
+
+  /* ===== Expanders ===== */
+  .expander-btn{
+    display:block;width:100%;background:none;border:1px dashed var(--line-strong);
+    color:var(--teal);font:600 12px 'Inter';letter-spacing:.1em;text-transform:uppercase;padding:12px 16px;
+    border-radius:2px;cursor:pointer;margin:2px 0 26px;transition:all .15s;
+  }
+  .expander-btn:hover{border-color:var(--teal);background:var(--teal-tint);}
+  .expander-block{display:none;border-top:1px dashed var(--line);padding-top:22px;margin-top:-2px;}
+  .expander-block.open{display:block;}
+
+  /* ===== Conditional ===== */
+  .conditional{display:none;}
+  .conditional.show{display:block;}
+
+  /* ===== Checklist ===== */
+  .checklist{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media (max-width:640px){.checklist{grid-template-columns:1fr;}}
+  .checklist li{border:1px solid var(--line-strong);background:#fff;}
+  .checklist label{display:flex;gap:10px;align-items:flex-start;width:100%;font:500 13.6px 'Inter';padding:11px 13px;cursor:pointer;margin:0;}
+  .checklist input{accent-color:var(--teal);margin-top:2px;}
+
+  /* ===== Buttons ===== */
+  .btn-primary{
+    background:var(--teal);color:#fff;border:1px solid var(--teal);padding:14px 26px;border-radius:2px;
+    font:600 11.5px 'Inter';letter-spacing:.16em;text-transform:uppercase;cursor:pointer;
+    transition:background .15s,opacity .15s;
+  }
+  .btn-primary:hover{background:#019A92;}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-ghost{
+    background:transparent;border:1px solid var(--line-strong);color:var(--charcoal);
+    padding:14px 22px;border-radius:2px;font:600 11.5px 'Inter';letter-spacing:.16em;text-transform:uppercase;
+    cursor:pointer;transition:all .15s;
+  }
+  .btn-ghost:hover{border-color:var(--charcoal);}
+  .btn-ghost:disabled{opacity:.3;cursor:not-allowed;}
+  .btn-text{background:none;border:none;color:var(--teal);font:600 12px 'Inter';letter-spacing:.06em;cursor:pointer;padding:6px;text-decoration:underline;}
+
+  /* ===== Footer nav ===== */
+  .nav-footer{
+    position:fixed;bottom:0;left:0;right:0;z-index:80;
+    background:rgba(254,233,223,.94);backdrop-filter:blur(6px);
+    border-top:1px solid var(--line-strong);padding:16px clamp(18px,4vw,36px);
+  }
+  .nav-footer-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;}
+  .nav-hint{font:italic 400 12.5px 'Fraunces';color:var(--muted);display:none;}
+  @media (min-width:700px){.nav-hint{display:block;}}
+
+  .card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);}
+  .marker{font:500 9.5px 'Inter';letter-spacing:.24em;color:rgba(48,48,47,.55);text-transform:uppercase;display:flex;align-items:baseline;gap:9px;white-space:nowrap;}
+  .marker .no{font:italic 400 12px 'Fraunces';letter-spacing:.04em;color:var(--teal);text-transform:none;}
+
+  .error-banner{
+    display:none;align-items:flex-start;gap:10px;background:var(--rust-tint);color:var(--rust);
+    border:1px solid rgba(194,71,46,.35);padding:13px 16px;font:600 13px 'Inter';
+    margin-bottom:26px;
+  }
+  .error-banner.show{display:flex;}
+
+  /* ===== Overlays (success / resume) ===== */
+  .overlay{
+    position:fixed;inset:0;background:rgba(48,48,47,.32);z-index:300;
+    display:none;align-items:center;justify-content:center;padding:24px;overflow-y:auto;
+  }
+  .overlay.show{display:flex;}
+  .overlay-card{
+    max-width:540px;width:100%;background:var(--card-bg);border:1px solid var(--line-strong);
+    padding:clamp(32px,6vw,48px);text-align:center;box-shadow:0 24px 60px rgba(48,48,47,.22);
+  }
+  .overlay-icon{
+    width:60px;height:60px;border-radius:50%;background:var(--teal-tint);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 22px;
+  }
+  .overlay-card h2{font-size:25px;margin-bottom:12px;}
+  .overlay-card p{color:var(--muted);font:500 14px/1.62 'Inter';}
+  .overlay-actions{display:flex;flex-direction:column;gap:10px;margin-top:26px;}
+  .overlay-actions.row{flex-direction:row;}
+  @media(max-width:480px){.overlay-actions.row{flex-direction:column;}}
+  .success-note{
+    background:var(--beige);border:1px solid rgba(48,48,47,.2);padding:14px 16px;
+    font:500 12.6px/1.55 'Inter';color:var(--charcoal);text-align:left;margin-top:22px;
+  }
+  .success-note strong{display:block;margin-bottom:4px;}
+
+  @media (max-width:640px){
+    .card{padding:24px 20px;}
+    .step-head h2{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-decor"></div>
+<div id="progress"></div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150.739 39.997"><g><path d="M233.708,34.037a1,1,0,0,1-.089.321.2.2,0,0,1-.179.1.186.186,0,0,1-.177-.1,1.354,1.354,0,0,1-.089-.321l-3.771-15.9a5.211,5.211,0,0,0-1.423-2.847,3.556,3.556,0,0,0-2.455-.889,3.488,3.488,0,0,0-2.437.889,5.47,5.47,0,0,0-1.44,2.882l-3.631,15.9c-.036.156-.135.426-.34.4-.172-.021-.236-.259-.265-.4l-4.257-21.1h-4.614l4.851,22.487a4.785,4.785,0,0,0,1.494,2.686,3.979,3.979,0,0,0,2.668.942,3.885,3.885,0,0,0,2.543-.924,4.583,4.583,0,0,0,1.513-2.526l3.772-16.509a.443.443,0,0,1,.071-.177.1.1,0,0,1,.071-.036.091.091,0,0,1,.085.071,1.215,1.215,0,0,1,.042.146c1.252,5.451,2.572,10.886,3.859,16.329a4.872,4.872,0,0,0,1.529,2.668,3.971,3.971,0,0,0,2.634.924,3.745,3.745,0,0,0,2.651-.978,5.2,5.2,0,0,0,1.44-2.757l4.584-22.345h-4.576Z" transform="translate(-164.589 -10.24)" fill="#30302f"/><rect width="4.447" height="26.06" transform="translate(101.245 2.734)" fill="#30302f"/><path d="M520.034,12.888h-4.447v7.864h-3.308v3.772h3.308V31.8a8.22,8.22,0,0,0,.818,3.735,5.858,5.858,0,0,0,2.438,2.544,8.09,8.09,0,0,0,4,.907,7.969,7.969,0,0,0,1.921-.248,5.729,5.729,0,0,0,1.671-.676v-4.02a4.577,4.577,0,0,1-1.511.693,6.566,6.566,0,0,1-1.691.231,3.187,3.187,0,0,1-2.33-.853,3.281,3.281,0,0,1-.872-2.455V24.523h6.4V20.752h-6.4Z" transform="translate(-404.309 -10.172)" fill="#30302f"/><path d="M613.62,24.966a6.912,6.912,0,0,0-2.722-3.059,8.488,8.488,0,0,0-4.465-1.086,8.288,8.288,0,0,0-3.577.764,7.58,7.58,0,0,0-1.723,1.147V12.975h-4.447v26.06h4.447V30.214a5.982,5.982,0,0,1,.585-2.7,4.592,4.592,0,0,1,1.638-1.85,4.333,4.333,0,0,1,2.4-.676,3.9,3.9,0,0,1,2.4.73,4.417,4.417,0,0,1,1.459,1.885,6.586,6.586,0,0,1,.479,2.545v8.912h4.447V29.679a11.056,11.056,0,0,0-.924-4.713" transform="translate(-470.925 -10.24)" fill="#30302f"/><path d="M392.811,59.052v2.56a5.657,5.657,0,0,1-.552,2.526,4.613,4.613,0,0,1-1.548,1.8,4.2,4.2,0,0,1-2.313.658,3.876,3.876,0,0,1-3.167-1.334,5.3,5.3,0,0,1-1.1-3.469V50.2h-4.376v8.619a14,14,0,0,0,.462,3.914,8.271,8.271,0,0,0,2.277,3.825,7.55,7.55,0,0,0,7.863,1.263,6.7,6.7,0,0,0,2.49-2.064l.036,5.6a9.426,9.426,0,0,1-.587,3.9,4.684,4.684,0,0,1-1.726,2.1c-3.149,2.05-7.272-.2-9.268-2.834a6.091,6.091,0,0,1-.374-.528c-.374.338-.747.694-1.121,1.05a8.9,8.9,0,0,0,2.081,2.437,9.6,9.6,0,0,0,9.642,1.423,8.965,8.965,0,0,0,3.736-2.989c1.6-2.259,1.868-5.195,2.01-7.881q.053-1.334.053-2.669V50.2h-4.518Z" transform="translate(-299.715 -39.619)" fill="#30302f"/><path d="M30.46,0a11.075,11.075,0,0,0-9.573,5.535L19.021,8.777,17.155,5.535A11.071,11.071,0,0,0,7.583,0H0L9.639,16.745a11.01,11.01,0,0,0,2.905,3.287L4.292,34.371h7.584a11.071,11.071,0,0,0,9.571-5.535l1.391-2.413A11.049,11.049,0,0,0,24.3,20.934,10.387,10.387,0,0,0,28.22,17.07L38.044,0ZM12,15.382,4.724,2.732H7.584a8.332,8.332,0,0,1,7.2,4.166l2.657,4.618-3.519,6.116A8.262,8.262,0,0,1,12,15.382M20.47,25.06l-1.391,2.413a8.33,8.33,0,0,1-7.2,4.166H9.016L14.909,21.4a11.009,11.009,0,0,0,4.3.88A10.3,10.3,0,0,0,21.5,22,8.3,8.3,0,0,1,20.47,25.06M19.02,19.473a8.53,8.53,0,0,1-2.743-.453l2.742-4.763h0v0l2.741,4.765a8.529,8.529,0,0,1-2.742.453m6.831-3.766a7.634,7.634,0,0,1-1.961,2.24A10.981,10.981,0,0,0,22.836,15.4L21.449,13h0l-.852-1.48L23.256,6.9a8.332,8.332,0,0,1,7.2-4.166H33.32L25.851,15.707" fill="#00bab2"/><path d="M694.641,23.4a.552.552,0,0,0-.12-.08,1.184,1.184,0,0,0,.35-.18.9.9,0,0,0,.349-.758.97.97,0,0,0-.372-.81,1.526,1.526,0,0,0-.966-.29h-1.249v3.553h.654V23.6h.282a.8.8,0,0,1,.49.126,1.311,1.311,0,0,1,.327.468l.267.639h.773l-.372-.818a2.006,2.006,0,0,0-.416-.617m-.3-.528a.967.967,0,0,1-.542.134h-.505v-1.07h.595q.654,0,.654.535a.45.45,0,0,1-.2.4" transform="translate(-546.651 -16.796)" fill="#30302f"/><path d="M688.065,14.664a3.616,3.616,0,0,0-1.286-1.293,3.576,3.576,0,0,0-3.59,0,3.693,3.693,0,0,0-1.286,1.293,3.457,3.457,0,0,0-.483,1.806,3.5,3.5,0,0,0,.483,1.813,3.671,3.671,0,0,0,1.286,1.3,3.576,3.576,0,0,0,3.59,0,3.6,3.6,0,0,0,1.286-1.3,3.541,3.541,0,0,0,.476-1.813,3.5,3.5,0,0,0-.476-1.806m-.654,3.255a2.848,2.848,0,0,1-1.011,1.033,2.8,2.8,0,0,1-2.839,0,2.842,2.842,0,0,1-1.383-2.482,2.785,2.785,0,0,1,.379-1.434A2.907,2.907,0,0,1,683.576,14a2.774,2.774,0,0,1,2.824,0,2.931,2.931,0,0,1,1.011,3.917" transform="translate(-537.802 -10.172)" fill="#30302f"/></g></svg>
+    </div>
+    <span class="pill">CONFIDENTIAL</span>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="steprail" id="steprail"></div>
+  <div class="prog">
+    <div class="top"><span class="lab" id="progLab">Brand &amp; Identity</span><span class="val" id="progVal">7%</span></div>
+    <div class="track"><div class="fill" id="progressFill" style="width:7%;"></div></div>
+    <div class="bot"><span class="s" id="progStep">STEP 1 OF 14</span><span class="i" id="progRemain">13 to go.</span></div>
+  </div>
+</div>
+
+<main class="form-shell">
+  <div class="card">
+    <div class="error-banner" id="errorBanner">
+      <span>⚠</span><span>A few required fields still need an answer before you continue.</span>
+    </div>
+    <form id="intakeForm" novalidate>
+
+      <!-- ============ STEP 1 — BRAND & IDENTITY ============ -->
+      <section class="step active" data-step="1">
+        <span class="eyebrow">01 — Brand &amp; Identity</span>
+        <div class="step-head">
+          <h2>Let's start with <em class="t">who you are.</em></h2>
+          <span class="step-sub">Logo, name, colors — the basics of how your site introduces you.</span>
+        </div>
+
+        <div class="field">
+          <label for="biz_name">Business name <span class="req">*</span></label>
+          <span class="field-hint">Exactly as you want it on the website</span>
+          <input type="text" id="biz_name" name="biz_name" required placeholder="e.g. Meridian Wealth Advisors">
+          <div class="field-error">Please enter your business name.</div>
+        </div>
+
+        <div class="field">
+          <label for="tagline">Tagline / sub-tagline <span class="req">*</span></label>
+          <span class="field-hint">e.g. "Generating Wealth" or "Your trusted wealth partner"</span>
+          <input type="text" id="tagline" name="tagline" required placeholder="Your tagline">
+          <div class="field-error">Please enter a tagline.</div>
+        </div>
+
+        <div class="field">
+          <label>Logo file <span class="req">*</span></label>
+          <span class="field-hint">High-res PNG or SVG</span>
+          <div class="file-input" data-file-wrap>
+            <label class="file-btn" for="logo_file">Choose file</label>
+            <span class="file-name" data-file-name>No file selected</span>
+          </div>
+          <input type="file" id="logo_file" name="logo_file" required hidden accept="image/*,.svg" onchange="handleFileChange(this)">
+          <div class="field-error">Please attach your logo file.</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="primary_color">Primary brand color</label>
+            <span class="field-hint">Hex code — leave blank if we choose</span>
+            <div class="color-field">
+              <div class="color-swatch" id="primarySwatch"></div>
+              <input type="text" id="primary_color" name="primary_color" placeholder="#0D2A64" maxlength="7" oninput="updateSwatch(this,'primarySwatch')">
+            </div>
+          </div>
+          <div class="field">
+            <label for="accent_color">Accent / secondary color</label>
+            <span class="field-hint">Hex code</span>
+            <div class="color-field">
+              <div class="color-swatch" id="accentSwatch"></div>
+              <input type="text" id="accent_color" name="accent_color" placeholder="#3E802C" maxlength="7" oninput="updateSwatch(this,'accentSwatch')">
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inspiration_urls">Three websites you admire</label>
+          <span class="field-hint">Reference only, not to copy — one per line</span>
+          <textarea id="inspiration_urls" name="inspiration_urls" rows="3" placeholder="https://"></textarea>
+        </div>
+
+        <fieldset class="choice-group">
+          <legend>Preferred overall feel</legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="radio" name="preferred_feel" value="Clean & minimal"><span>Clean &amp; minimal</span></label>
+            <label class="choice-tile"><input type="radio" name="preferred_feel" value="Bold & premium"><span>Bold &amp; premium</span></label>
+            <label class="choice-tile"><input type="radio" name="preferred_feel" value="Warm & trustworthy"><span>Warm &amp; trustworthy</span></label>
+            <label class="choice-tile"><input type="radio" name="preferred_feel" value="Tech-forward / fintech"><span>Tech-forward / fintech</span></label>
+            <label class="choice-tile"><input type="radio" name="preferred_feel" value="Traditional & classic"><span>Traditional &amp; classic</span></label>
+            <label class="choice-tile"><input type="radio" name="preferred_feel" value="Let Wylth decide"><span>Let Wylth decide</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="choice-group">
+          <legend>Preferred tone of writing</legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="radio" name="tone" value="Professional & formal"><span>Professional &amp; formal</span></label>
+            <label class="choice-tile"><input type="radio" name="tone" value="Warm & approachable"><span>Warm &amp; approachable</span></label>
+            <label class="choice-tile"><input type="radio" name="tone" value="Conversational"><span>Conversational</span></label>
+            <label class="choice-tile"><input type="radio" name="tone" value="Bold & confident"><span>Bold &amp; confident</span></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- ============ STEP 2 — REGULATORY & CREDENTIALS ============ -->
+      <section class="step" data-step="2">
+        <span class="eyebrow">02 — Regulatory &amp; Credentials</span>
+        <div class="step-head">
+          <h2>The official record.</h2>
+          <span class="step-sub">AMFI, SEBI and entity details — needed for your compliance footer.</span>
+        </div>
+
+        <div class="field">
+          <label for="arn">AMFI ARN number <span class="req">*</span></label>
+          <input type="text" id="arn" name="arn" required placeholder="ARN-000000">
+          <div class="field-error">Please enter your AMFI ARN number.</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="sebi_ria">SEBI RIA registration no.</label>
+            <span class="field-hint">Leave blank if MFD only</span>
+            <input type="text" id="sebi_ria" name="sebi_ria">
+          </div>
+          <div class="field">
+            <label for="sebi_ia">SEBI IA registration no.</label>
+            <span class="field-hint">If applicable</span>
+            <input type="text" id="sebi_ia" name="sebi_ia">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="year_established">Year of establishment</label>
+            <input type="text" id="year_established" name="year_established" placeholder="e.g. 2014" maxlength="4">
+          </div>
+          <div class="field">
+            <label for="entity_type">Business entity type</label>
+            <select id="entity_type" name="entity_type">
+              <option value="">Select one</option>
+              <option>Sole proprietorship</option>
+              <option>Partnership</option>
+              <option>LLP</option>
+              <option>Private Limited</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="gst_number">GST number</label>
+          <span class="field-hint">Only if to be displayed on the website</span>
+          <input type="text" id="gst_number" name="gst_number">
+        </div>
+      </section>
+
+      <!-- ============ STEP 3 — ADVISOR PROFILE ============ -->
+      <section class="step" data-step="3">
+        <span class="eyebrow">03 — Advisor Profile</span>
+        <div class="step-head">
+          <h2>The <em class="t">human face</em> of your brand.</h2>
+          <span class="step-sub">Clients buy trust before they buy funds. Fill one block per advisor.</span>
+        </div>
+
+        <div class="block-title">Advisor 1 (Primary)</div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="adv1_name">Full name <span class="req">*</span></label>
+            <input type="text" id="adv1_name" name="adv1_name" required>
+            <div class="field-error">Please enter the advisor's full name.</div>
+          </div>
+          <div class="field">
+            <label for="adv1_designation">Designation / title <span class="req">*</span></label>
+            <span class="field-hint">e.g. "Founder &amp; Wealth Manager"</span>
+            <input type="text" id="adv1_designation" name="adv1_designation" required>
+            <div class="field-error">Please enter a designation.</div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="adv1_qualifications">Qualifications <span class="req">*</span></label>
+            <span class="field-hint">CFP / CFA / MBA / CA / etc.</span>
+            <input type="text" id="adv1_qualifications" name="adv1_qualifications" required>
+            <div class="field-error">Please enter qualifications.</div>
+          </div>
+          <div class="field">
+            <label for="adv1_experience">Years of experience</label>
+            <input type="text" id="adv1_experience" name="adv1_experience">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Professional Headshot photo</label>
+          <span class="field-hint">High-res photo — optional, but recommended</span>
+          <div class="file-input" data-file-wrap>
+            <label class="file-btn" for="adv1_headshot">Choose file</label>
+            <span class="file-name" data-file-name>No file selected</span>
+          </div>
+          <input type="file" id="adv1_headshot" name="adv1_headshot" hidden accept="image/*" onchange="handleFileChange(this)">
+        </div>
+
+        <div class="field">
+          <label for="adv1_bio">Short bio (80–120 words)</label>
+          <span class="field-hint">Third person preferred. We can write this if you give bullet points.</span>
+          <textarea id="adv1_bio" name="adv1_bio" rows="4"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="adv1_clients">Number of families / clients personally served</label>
+          <span class="field-hint">Trust signal on homepage</span>
+          <input type="text" id="adv1_clients" name="adv1_clients">
+        </div>
+
+        <button type="button" class="expander-btn" data-target="adv2Block">+ Add another advisor</button>
+        <div class="expander-block" id="adv2Block">
+          <div class="block-title">Advisor 2</div>
+          <div class="field-row">
+            <div class="field"><label for="adv2_name">Full name</label><input type="text" id="adv2_name" name="adv2_name"></div>
+            <div class="field"><label for="adv2_designation">Designation / title</label><input type="text" id="adv2_designation" name="adv2_designation"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="adv2_qualifications">Qualifications</label><input type="text" id="adv2_qualifications" name="adv2_qualifications"></div>
+            <div class="field"><label for="adv2_experience">Years of experience</label><input type="text" id="adv2_experience" name="adv2_experience"></div>
+          </div>
+          <div class="field">
+            <label>Professional Headshot photo</label>
+            <div class="file-input" data-file-wrap>
+              <label class="file-btn" for="adv2_headshot">Choose file</label>
+              <span class="file-name" data-file-name>No file selected</span>
+            </div>
+            <input type="file" id="adv2_headshot" name="adv2_headshot" hidden accept="image/*" onchange="handleFileChange(this)">
+          </div>
+          <div class="field"><label for="adv2_bio">Short bio</label><textarea id="adv2_bio" name="adv2_bio" rows="3"></textarea></div>
+        </div>
+      </section>
+
+      <!-- ============ STEP 4 — BUSINESS METRICS ============ -->
+      <section class="step" data-step="4">
+        <span class="eyebrow">04 — Business Metrics</span>
+        <div class="step-head">
+          <h2>Numbers that build <em class="t">instant trust.</em></h2>
+          <span class="step-sub">These display live on your homepage — round numbers are fine.</span>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="aum">Total AUM managed <span class="req">*</span></label>
+            <span class="field-hint">e.g. ₹850 Cr</span>
+            <input type="text" id="aum" name="aum" required placeholder="₹850 Cr">
+            <div class="field-error">Please enter your total AUM.</div>
+          </div>
+          <div class="field">
+            <label for="active_clients">Active clients / investors <span class="req">*</span></label>
+            <span class="field-hint">e.g. 3,200+</span>
+            <input type="text" id="active_clients" name="active_clients" required placeholder="3,200+">
+            <div class="field-error">Please enter your active client count.</div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="active_sips">Active SIPs running</label>
+            <span class="field-hint">e.g. 8,400+</span>
+            <input type="text" id="active_sips" name="active_sips" placeholder="8,400+">
+          </div>
+          <div class="field">
+            <label for="cities_served">Cities / states served</label>
+            <span class="field-hint">e.g. 12 cities</span>
+            <input type="text" id="cities_served" name="cities_served" placeholder="12 cities">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="google_reviews">Google review count</label>
+            <span class="field-hint">e.g. 320+</span>
+            <input type="text" id="google_reviews" name="google_reviews" placeholder="320+">
+          </div>
+          <div class="field">
+            <label for="google_rating">Google rating</label>
+            <span class="field-hint">e.g. 4.9 / 5</span>
+            <input type="text" id="google_rating" name="google_rating" placeholder="4.9 / 5">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="other_stat">Any other notable stat to feature</label>
+          <span class="field-hint">e.g. "₹1 Cr+ SIPs started per week"</span>
+          <input type="text" id="other_stat" name="other_stat">
+        </div>
+      </section>
+
+      <!-- ============ STEP 5 — AWARDS ============ -->
+      <section class="step" data-step="5">
+        <span class="eyebrow">05 — Awards &amp; Recognition</span>
+        <div class="step-head">
+          <h2>Recognition, if you have it.</h2>
+          <span class="step-sub">Entirely optional — but every award adds credibility.</span>
+        </div>
+
+        <div class="block-title">Award 1</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="award1_name">Award name</label>
+            <input type="text" id="award1_name" name="award1_name">
+          </div>
+          <div class="field">
+            <label for="award1_body">Awarding body / organiser</label>
+            <input type="text" id="award1_body" name="award1_body">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="award1_year">Year awarded</label>
+            <input type="text" id="award1_year" name="award1_year" maxlength="4">
+          </div>
+          <div class="field">
+            <label for="award1_category">Category / for what</label>
+            <input type="text" id="award1_category" name="award1_category">
+          </div>
+        </div>
+        <div class="field">
+          <label>Award logo or certificate file</label>
+          <div class="file-input" data-file-wrap>
+            <label class="file-btn" for="award1_file">Choose file</label>
+            <span class="file-name" data-file-name>No file selected</span>
+          </div>
+          <input type="file" id="award1_file" name="award1_file" hidden accept="image/*,.pdf" onchange="handleFileChange(this)">
+        </div>
+
+        <button type="button" class="expander-btn" data-target="award2Block">+ Add another award</button>
+        <div class="expander-block" id="award2Block">
+          <div class="block-title">Award 2</div>
+          <div class="field-row">
+            <div class="field"><label for="award2_name">Award name</label><input type="text" id="award2_name" name="award2_name"></div>
+            <div class="field"><label for="award2_body">Awarding body</label><input type="text" id="award2_body" name="award2_body"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="award2_year">Year</label><input type="text" id="award2_year" name="award2_year" maxlength="4"></div>
+            <div class="field"><label for="award2_category">Category</label><input type="text" id="award2_category" name="award2_category"></div>
+          </div>
+          <div class="field">
+            <label>Award image file</label>
+            <div class="file-input" data-file-wrap>
+              <label class="file-btn" for="award2_file">Choose file</label>
+              <span class="file-name" data-file-name>No file selected</span>
+            </div>
+            <input type="file" id="award2_file" name="award2_file" hidden accept="image/*,.pdf" onchange="handleFileChange(this)">
+          </div>
+          <button type="button" class="expander-btn" data-target="award3Block">+ Add a third award</button>
+          <div class="expander-block" id="award3Block">
+            <div class="block-title">Award 3</div>
+            <div class="field-row">
+              <div class="field"><label for="award3_name">Award name</label><input type="text" id="award3_name" name="award3_name"></div>
+              <div class="field"><label for="award3_body">Awarding body</label><input type="text" id="award3_body" name="award3_body"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="award3_year">Year</label><input type="text" id="award3_year" name="award3_year" maxlength="4"></div>
+              <div class="field"><label for="award3_category">Category</label><input type="text" id="award3_category" name="award3_category"></div>
+            </div>
+            <div class="field">
+              <label>Award image file</label>
+              <div class="file-input" data-file-wrap>
+                <label class="file-btn" for="award3_file">Choose file</label>
+                <span class="file-name" data-file-name>No file selected</span>
+              </div>
+              <input type="file" id="award3_file" name="award3_file" hidden accept="image/*,.pdf" onchange="handleFileChange(this)">
+            </div>
+            <span class="field-hint">More than three? Share the extras with your RM separately.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ STEP 6 — CONTACT, LOCATION & SOCIAL ============ -->
+      <section class="step" data-step="6">
+        <span class="eyebrow">06 — Contact &amp; Social</span>
+        <div class="step-head">
+          <h2>Where clients <em class="t">reach you.</em></h2>
+          <span class="step-sub">Office, phone, socials — online and off.</span>
+        </div>
+
+        <div class="field">
+          <label for="address">Registered office address <span class="req">*</span></label>
+          <textarea id="address" name="address" rows="2" required></textarea>
+          <div class="field-error">Please enter your registered office address.</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="city">City <span class="req">*</span></label>
+            <input type="text" id="city" name="city" required>
+            <div class="field-error">Please enter your city.</div>
+          </div>
+          <div class="field">
+            <label for="state_pin">State &amp; PIN code <span class="req">*</span></label>
+            <input type="text" id="state_pin" name="state_pin" required placeholder="e.g. Haryana – 122001">
+            <div class="field-error">Please enter your state and PIN code.</div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="phone">Primary phone (display) <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" required>
+            <div class="field-error">Please enter a primary phone number.</div>
+          </div>
+          <div class="field">
+            <label for="whatsapp">WhatsApp number</label>
+            <span class="field-hint">Can be the same</span>
+            <input type="tel" id="whatsapp" name="whatsapp">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="email">Primary email <span class="req">*</span></label>
+            <input type="email" id="email" name="email" required>
+            <div class="field-error">Please enter a primary email address.</div>
+          </div>
+          <div class="field">
+            <label for="support_email">Support / operations email</label>
+            <input type="email" id="support_email" name="support_email">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="hours">Business hours</label>
+          <span class="field-hint">e.g. "Mon–Sat, 9 am – 7 pm"</span>
+          <input type="text" id="hours" name="hours">
+        </div>
+
+        <div class="divider"><span>Social Media Links</span></div>
+        <div class="field-row">
+          <div class="field"><label for="linkedin_url">LinkedIn page URL</label><input type="url" id="linkedin_url" name="linkedin_url" placeholder="https://"></div>
+          <div class="field"><label for="youtube_url">YouTube channel URL</label><input type="url" id="youtube_url" name="youtube_url" placeholder="https://"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="instagram_url">Instagram URL</label><input type="url" id="instagram_url" name="instagram_url" placeholder="https://"></div>
+          <div class="field"><label for="facebook_url">Facebook page URL</label><input type="url" id="facebook_url" name="facebook_url" placeholder="https://"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="twitter_handle">Twitter / X handle</label><input type="text" id="twitter_handle" name="twitter_handle" placeholder="@handle"></div>
+          <div class="field"><label for="podcast_url">Podcast / other content channel URL</label><input type="url" id="podcast_url" name="podcast_url" placeholder="https://"></div>
+        </div>
+      </section>
+
+      <!-- ============ STEP 7 — PRODUCTS & PLATFORMS ============ -->
+      <section class="step" data-step="7">
+        <span class="eyebrow">07 — Products &amp; Platforms</span>
+        <div class="step-head">
+          <h2>What you offer, and how it's onboarded.</h2>
+          <span class="step-sub">This controls which investment tabs appear on your site.</span>
+        </div>
+
+        <fieldset class="choice-group" data-required-group="true" data-group-name="products" id="grp_products">
+          <legend>Which products do you offer? <span class="req">*</span></legend>
+          <span class="field-hint">Select all that apply</span>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="checkbox" name="products" value="Mutual funds — Regular"><span>Mutual funds — Regular</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="Mutual funds — Direct"><span>Mutual funds — Direct</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="Fixed deposits (partner issuers)"><span>Fixed deposits (partner issuers)</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="Pre-IPO / Unlisted shares"><span>Pre-IPO / Unlisted shares</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="Listed equity / stocks"><span>Listed equity / stocks</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="Portfolio Management Services (PMS)"><span>Portfolio Management Services (PMS)</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="Bonds & NCDs"><span>Bonds &amp; NCDs</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="National Pension System (NPS)"><span>National Pension System (NPS)</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="Life insurance"><span>Life insurance</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="Health insurance"><span>Health insurance</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="US equities / global investing"><span>US equities / global investing</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="Gold / SGBs / REITs"><span>Gold / SGBs / REITs</span></label>
+            <label class="choice-tile"><input type="checkbox" name="products" value="Other" data-reveal="other_products"><span>Other</span></label>
+          </div>
+          <div class="field-error">Please select at least one product or service.</div>
+        </fieldset>
+
+        <div class="field conditional" id="other_products">
+          <label for="other_products_text">Other products not listed above</label>
+          <input type="text" id="other_products_text" name="other_products_text">
+        </div>
+
+        <div class="divider"><span>Onboarding Platform</span></div>
+        <fieldset class="choice-group">
+          <legend>Default onboarding platform(s)</legend>
+          <span class="field-hint">Select all that apply — where new investors get onboarded for transactions</span>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="checkbox" name="onboarding_platform" value="BSE StarMF"><span>BSE StarMF</span></label>
+            <label class="choice-tile"><input type="checkbox" name="onboarding_platform" value="NSE NMF II"><span>NSE NMF II</span></label>
+            <label class="choice-tile"><input type="checkbox" name="onboarding_platform" value="MF Utility (MFU)"><span>MF Utility (MFU)</span></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- ============ STEP 8 — HERO SECTION & HOMEPAGE COPY ============ -->
+      <section class="step" data-step="8">
+        <span class="eyebrow">08 — Hero &amp; Homepage</span>
+        <div class="step-head">
+          <h2>What visitors see in the <em class="r">first five seconds.</em></h2>
+          <span class="step-sub">Your homepage headline and primary actions.</span>
+        </div>
+
+        <div class="field">
+          <label for="headline">Main headline</label>
+          <span class="field-hint">e.g. "Plan, Invest &amp; Grow Your Wealth."</span>
+          <textarea id="headline" name="headline" rows="2"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="subheadline">Sub-headline</label>
+          <span class="field-hint">One supporting sentence</span>
+          <input type="text" id="subheadline" name="subheadline">
+        </div>
+
+        <fieldset class="choice-group" data-required-group="true" data-group-name="cta_destination" id="grp_cta">
+          <legend>Primary CTA button should lead to <span class="req">*</span></legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="radio" name="cta_destination" value="Risk profiler / investor personality quiz"><span>Risk profiler / personality quiz</span></label>
+            <label class="choice-tile"><input type="radio" name="cta_destination" value="Goal planner"><span>Goal planner</span></label>
+            <label class="choice-tile"><input type="radio" name="cta_destination" value="CAS portfolio analysis"><span>CAS portfolio analysis</span></label>
+            <label class="choice-tile"><input type="radio" name="cta_destination" value="Account opening"><span>Account opening</span></label>
+            <label class="choice-tile"><input type="radio" name="cta_destination" value="Investment baskets"><span>Investment baskets</span></label>
+            <label class="choice-tile"><input type="radio" name="cta_destination" value="WhatsApp chat"><span>WhatsApp chat</span></label>
+          </div>
+          <div class="field-error">Please select where the primary CTA should lead.</div>
+        </fieldset>
+
+        <div class="field">
+          <label for="cta_label">Primary CTA button label text</label>
+          <span class="field-hint">e.g. "Get Started", "Find My Profile", "Start Planning"</span>
+          <input type="text" id="cta_label" name="cta_label">
+        </div>
+
+        <div class="divider"><span>Secondary CTA (optional)</span></div>
+
+        <fieldset class="choice-group">
+          <legend>Secondary CTA button should lead to</legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="radio" name="secondary_cta_destination" value="Risk profiler / investor personality quiz"><span>Risk profiler / personality quiz</span></label>
+            <label class="choice-tile"><input type="radio" name="secondary_cta_destination" value="Goal planner"><span>Goal planner</span></label>
+            <label class="choice-tile"><input type="radio" name="secondary_cta_destination" value="CAS portfolio analysis"><span>CAS portfolio analysis</span></label>
+            <label class="choice-tile"><input type="radio" name="secondary_cta_destination" value="Account opening"><span>Account opening</span></label>
+            <label class="choice-tile"><input type="radio" name="secondary_cta_destination" value="Investment baskets"><span>Investment baskets</span></label>
+            <label class="choice-tile"><input type="radio" name="secondary_cta_destination" value="WhatsApp chat"><span>WhatsApp chat</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="secondary_cta_label">Secondary CTA button label text</label>
+          <input type="text" id="secondary_cta_label" name="secondary_cta_label">
+        </div>
+
+        <div class="field">
+          <label for="hero_metrics">Sample portfolio metrics to display in hero dashboard</label>
+          <span class="field-hint">Invested amount, current value, XIRR, active SIPs — or write "Use demo data"</span>
+          <textarea id="hero_metrics" name="hero_metrics" rows="2"></textarea>
+        </div>
+      </section>
+
+      <!-- ============ STEP 9 — ENGAGEMENT & LEAD-CAPTURE ============ -->
+      <section class="step" data-step="9">
+        <span class="eyebrow">09 — Engagement Tools</span>
+        <div class="step-head">
+          <h2>Six front doors, not one.</h2>
+          <span class="step-sub">Interactive tools that qualify visitors before the first call — each captures name + mobile before showing results.</span>
+        </div>
+
+        <fieldset class="choice-group" data-required-group="true" data-group-name="tools" data-min="3" id="grp_tools">
+          <legend>Which tools to include? <span class="req">*</span></legend>
+          <span class="field-hint">Select at least 3</span>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="checkbox" name="tools" value="Investor personality / risk profiler quiz"><span>Risk profiler quiz</span></label>
+            <label class="choice-tile"><input type="checkbox" name="tools" value="Goal planner with corpus projection"><span>Goal planner</span></label>
+            <label class="choice-tile"><input type="checkbox" name="tools" value="CAS upload + instant portfolio score"><span>CAS upload + score</span></label>
+            <label class="choice-tile"><input type="checkbox" name="tools" value="FD rate comparison tool"><span>FD rate comparison</span></label>
+            <label class="choice-tile"><input type="checkbox" name="tools" value="Investment baskets explorer"><span>Investment baskets explorer</span></label>
+            <label class="choice-tile"><input type="checkbox" name="tools" value="Step-up SIP planner"><span>Step-up SIP planner</span></label>
+          </div>
+          <div class="field-error">Please select at least 3 engagement tools.</div>
+        </fieldset>
+
+        <div class="divider"><span>Risk Profiler Settings</span></div>
+
+        <fieldset class="choice-group" data-required-group="true" data-group-name="question_set" id="grp_question_set">
+          <legend>Question set <span class="req">*</span></legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="radio" name="question_set" value="Standard 5-question template"><span>Standard 5-question template (recommended)</span></label>
+            <label class="choice-tile"><input type="radio" name="question_set" value="Custom" data-reveal="custom_questions_block"><span>Custom questions</span></label>
+          </div>
+          <div class="field-error">Please choose a question set.</div>
+        </fieldset>
+
+        <div class="field conditional" id="custom_questions_block">
+          <label for="custom_questions">Custom questions &amp; answer options</label>
+          <span class="field-hint">List Q1 + options, Q2 + options, etc.</span>
+          <textarea id="custom_questions" name="custom_questions" rows="4"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="risk_profile_names">Risk profile names to use</label>
+          <span class="field-hint">e.g. Conservative / Moderate / Aggressive OR Guardian / Builder / Catalyst</span>
+          <input type="text" id="risk_profile_names" name="risk_profile_names">
+        </div>
+
+        <div class="field">
+          <label for="recommended_funds">Recommended funds per risk profile</label>
+          <span class="field-hint">Scheme name + AMC + % allocation, or write "Build for us based on our product mix"</span>
+          <textarea id="recommended_funds" name="recommended_funds" rows="3"></textarea>
+        </div>
+
+        <div class="divider"><span>Goal Planner Settings</span></div>
+
+        <fieldset class="choice-group" data-required-group="true" data-group-name="goals" id="grp_goals">
+          <legend>Goals to offer <span class="req">*</span></legend>
+          <span class="field-hint">All goals are selected by default — deselect any you don't want</span>
+          <div class="choice-grid">
+            <label class="choice-tile selected"><input type="checkbox" name="goals" value="Retirement" checked><span>Retirement</span></label>
+            <label class="choice-tile selected"><input type="checkbox" name="goals" value="Child's education" checked><span>Child's education</span></label>
+            <label class="choice-tile selected"><input type="checkbox" name="goals" value="Home purchase" checked><span>Home purchase</span></label>
+            <label class="choice-tile selected"><input type="checkbox" name="goals" value="Emergency fund" checked><span>Emergency fund</span></label>
+            <label class="choice-tile selected"><input type="checkbox" name="goals" value="Vehicle / car" checked><span>Vehicle / car</span></label>
+            <label class="choice-tile selected"><input type="checkbox" name="goals" value="Vacation / travel" checked><span>Vacation / travel</span></label>
+            <label class="choice-tile selected"><input type="checkbox" name="goals" value="Child's marriage" checked><span>Child's marriage</span></label>
+            <label class="choice-tile selected"><input type="checkbox" name="goals" value="Business corpus" checked><span>Business corpus</span></label>
+            <label class="choice-tile selected"><input type="checkbox" name="goals" value="Custom / other" checked><span>Custom / other</span></label>
+          </div>
+          <div class="field-error">Please select at least one goal.</div>
+        </fieldset>
+
+        <div class="field-row cols-3">
+          <div class="field"><label for="inflation">Default inflation assumption</label><input type="text" id="inflation" name="inflation" placeholder="6%"></div>
+          <div class="field"><label for="return_conservative">Return — Conservative</label><input type="text" id="return_conservative" name="return_conservative" placeholder="8% p.a."></div>
+          <div class="field"><label for="return_moderate">Return — Moderate</label><input type="text" id="return_moderate" name="return_moderate" placeholder="11% p.a."></div>
+        </div>
+        <div class="field">
+          <label for="return_aggressive">Return rate — Aggressive profile</label>
+          <input type="text" id="return_aggressive" name="return_aggressive" placeholder="13% p.a." style="max-width:240px;">
+        </div>
+      </section>
+
+      <!-- ============ STEP 10 — BASKETS & POPULAR FUNDS ============ -->
+      <section class="step" data-step="10">
+        <span class="eyebrow">10 — Investment Baskets</span>
+        <div class="step-head">
+          <h2>Curated portfolios, if you run them.</h2>
+          <span class="step-sub">Entirely optional. Fixed deposits on your site are powered by Fixerra by default — nothing to fill in there.</span>
+        </div>
+
+        <div class="info-note"><strong>Fixed deposits are handled for you.</strong> Your FD page is powered by our Fixerra partnership by default, so there's nothing to add here — no issuers or rates needed.</div>
+
+        <div class="field">
+          <label for="basket_count">How many baskets to feature?</label>
+          <span class="field-hint">Typically 3–6, if you'd like to feature any</span>
+          <input type="text" id="basket_count" name="basket_count" style="max-width:160px;">
+        </div>
+
+        <div class="block-title">Basket 1</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="b1_name">Basket name</label>
+            <span class="field-hint">e.g. "Steady Compounder"</span>
+            <input type="text" id="b1_name" name="b1_name">
+          </div>
+          <div class="field">
+            <label for="b1_risk">Risk label</label>
+            <select id="b1_risk" name="b1_risk">
+              <option value="">Select one</option>
+              <option>Conservative</option>
+              <option>Moderate</option>
+              <option>Aggressive</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="b1_objective">Investment objective (1–2 lines)</label>
+          <textarea id="b1_objective" name="b1_objective" rows="2"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="b1_min_onetime">Minimum one-time investment</label><input type="text" id="b1_min_onetime" name="b1_min_onetime" placeholder="₹25,000"></div>
+          <div class="field"><label for="b1_min_sip">Minimum SIP amount</label><input type="text" id="b1_min_sip" name="b1_min_sip" placeholder="₹2,500/month"></div>
+        </div>
+        <div class="field">
+          <label for="b1_funds">Fund list with allocation %</label>
+          <span class="field-hint">Fund name · AMC · % of basket (e.g. Mirae Asset Large Cap · 30%)</span>
+          <textarea id="b1_funds" name="b1_funds" rows="3"></textarea>
+        </div>
+
+        <button type="button" class="expander-btn" data-target="basket2Block">+ Add another basket</button>
+        <div class="expander-block" id="basket2Block">
+          <div class="block-title">Basket 2</div>
+          <div class="field-row">
+            <div class="field"><label for="b2_name">Basket name</label><input type="text" id="b2_name" name="b2_name"></div>
+            <div class="field"><label for="b2_risk">Risk label</label>
+              <select id="b2_risk" name="b2_risk"><option value="">Select one</option><option>Conservative</option><option>Moderate</option><option>Aggressive</option></select>
+            </div>
+          </div>
+          <div class="field"><label for="b2_objective">Investment objective</label><textarea id="b2_objective" name="b2_objective" rows="2"></textarea></div>
+          <div class="field-row">
+            <div class="field"><label for="b2_min_onetime">Minimum one-time</label><input type="text" id="b2_min_onetime" name="b2_min_onetime"></div>
+            <div class="field"><label for="b2_min_sip">Minimum SIP</label><input type="text" id="b2_min_sip" name="b2_min_sip"></div>
+          </div>
+          <div class="field"><label for="b2_funds">Fund list with allocation %</label><textarea id="b2_funds" name="b2_funds" rows="3"></textarea></div>
+
+          <button type="button" class="expander-btn" data-target="basket3Block">+ Add a third basket</button>
+          <div class="expander-block" id="basket3Block">
+            <div class="block-title">Basket 3</div>
+            <div class="field-row">
+              <div class="field"><label for="b3_name">Basket name</label><input type="text" id="b3_name" name="b3_name"></div>
+              <div class="field"><label for="b3_risk">Risk label</label>
+                <select id="b3_risk" name="b3_risk"><option value="">Select one</option><option>Conservative</option><option>Moderate</option><option>Aggressive</option></select>
+              </div>
+            </div>
+            <div class="field"><label for="b3_objective">Investment objective</label><textarea id="b3_objective" name="b3_objective" rows="2"></textarea></div>
+            <div class="field-row">
+              <div class="field"><label for="b3_min_onetime">Minimum one-time</label><input type="text" id="b3_min_onetime" name="b3_min_onetime"></div>
+              <div class="field"><label for="b3_min_sip">Minimum SIP</label><input type="text" id="b3_min_sip" name="b3_min_sip"></div>
+            </div>
+            <div class="field"><label for="b3_funds">Fund list with allocation %</label><textarea id="b3_funds" name="b3_funds" rows="3"></textarea></div>
+            <span class="field-hint">More than three baskets? Attach a separate sheet.</span>
+          </div>
+        </div>
+
+        <div class="divider"><span>Popular Mutual Funds to Feature</span></div>
+        <div class="field">
+          <label for="popular_funds">List 6–12 schemes to highlight</label>
+          <span class="field-hint">Scheme name · AMC · Category (e.g. Large Cap / ELSS / Flexi Cap) · one-line reason for recommendation</span>
+          <textarea id="popular_funds" name="popular_funds" rows="5"></textarea>
+        </div>
+      </section>
+
+      <!-- ============ STEP 11 — TESTIMONIALS & ABOUT US ============ -->
+      <section class="step" data-step="11">
+        <span class="eyebrow">11 — Testimonials &amp; Story</span>
+        <div class="step-head">
+          <h2>Why clients trust you. Why you started.</h2>
+          <span class="step-sub">Social proof and your founding story — testimonials are entirely optional.</span>
+        </div>
+
+        <div class="block-title">Testimonial 1</div>
+        <div class="field">
+          <label for="t1_name">Client name or alias</label>
+          <span class="field-hint">e.g. "Rahul S." or "A retired banker from Gurugram" — entirely optional</span>
+          <input type="text" id="t1_name" name="t1_name">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="t1_occupation">Client occupation / background</label>
+            <input type="text" id="t1_occupation" name="t1_occupation" placeholder="e.g. Software engineer, Bangalore">
+          </div>
+          <div class="field">
+            <label>Client photo</label>
+            <span class="field-hint">Optional, with consent</span>
+            <div class="file-input" data-file-wrap>
+              <label class="file-btn" for="t1_photo">Choose file</label>
+              <span class="file-name" data-file-name>No file selected</span>
+            </div>
+            <input type="file" id="t1_photo" name="t1_photo" hidden accept="image/*" onchange="handleFileChange(this)">
+          </div>
+        </div>
+        <div class="field">
+          <label for="t1_quote">Testimonial quote</label>
+          <span class="field-hint">In their own words, 2–4 sentences</span>
+          <textarea id="t1_quote" name="t1_quote" rows="3"></textarea>
+        </div>
+
+        <button type="button" class="expander-btn" data-target="t2Block">+ Add another testimonial</button>
+        <div class="expander-block" id="t2Block">
+          <div class="block-title">Testimonial 2</div>
+          <div class="field"><label for="t2_name">Client name or alias</label><input type="text" id="t2_name" name="t2_name"></div>
+          <div class="field-row">
+            <div class="field"><label for="t2_occupation">Client occupation / background</label><input type="text" id="t2_occupation" name="t2_occupation"></div>
+            <div class="field">
+              <label>Client photo</label>
+              <div class="file-input" data-file-wrap>
+                <label class="file-btn" for="t2_photo">Choose file</label>
+                <span class="file-name" data-file-name>No file selected</span>
+              </div>
+              <input type="file" id="t2_photo" name="t2_photo" hidden accept="image/*" onchange="handleFileChange(this)">
+            </div>
+          </div>
+          <div class="field"><label for="t2_quote">Testimonial quote</label><textarea id="t2_quote" name="t2_quote" rows="3"></textarea></div>
+
+          <button type="button" class="expander-btn" data-target="t3Block">+ Add a third testimonial</button>
+          <div class="expander-block" id="t3Block">
+            <div class="block-title">Testimonial 3</div>
+            <div class="field"><label for="t3_name">Client name or alias</label><input type="text" id="t3_name" name="t3_name"></div>
+            <div class="field-row">
+              <div class="field"><label for="t3_occupation">Client occupation / background</label><input type="text" id="t3_occupation" name="t3_occupation"></div>
+              <div class="field">
+                <label>Client photo</label>
+                <div class="file-input" data-file-wrap>
+                  <label class="file-btn" for="t3_photo">Choose file</label>
+                  <span class="file-name" data-file-name>No file selected</span>
+                </div>
+                <input type="file" id="t3_photo" name="t3_photo" hidden accept="image/*" onchange="handleFileChange(this)">
+              </div>
+            </div>
+            <div class="field"><label for="t3_quote">Testimonial quote</label><textarea id="t3_quote" name="t3_quote" rows="3"></textarea></div>
+          </div>
+        </div>
+
+        <div class="divider"><span>About Us</span></div>
+        <div class="field">
+          <label for="founding_story">Founding story (2–3 sentences) <span class="req">*</span></label>
+          <span class="field-hint">Why you started this firm. What drove you to wealth management.</span>
+          <textarea id="founding_story" name="founding_story" rows="3" required></textarea>
+          <div class="field-error">Please share your founding story.</div>
+        </div>
+        <div class="field">
+          <label for="mission">Mission statement <span class="req">*</span></label>
+          <span class="field-hint">One sentence — what you stand for</span>
+          <input type="text" id="mission" name="mission" required>
+          <div class="field-error">Please enter a mission statement.</div>
+        </div>
+        <div class="field">
+          <label for="differentiators">Key differentiators — what makes you different from other MFDs? <span class="req">*</span></label>
+          <span class="field-hint">Bullet points are fine; we will turn these into prose</span>
+          <textarea id="differentiators" name="differentiators" rows="4" required></textarea>
+          <div class="field-error">Please list your key differentiators.</div>
+        </div>
+        <div class="field">
+          <label>Office / team photo</label>
+          <span class="field-hint">For the About section</span>
+          <div class="file-input" data-file-wrap>
+            <label class="file-btn" for="team_photo">Choose file</label>
+            <span class="file-name" data-file-name>No file selected</span>
+          </div>
+          <input type="file" id="team_photo" name="team_photo" hidden accept="image/*" onchange="handleFileChange(this)">
+        </div>
+      </section>
+
+      <!-- ============ STEP 12 — APP, CONTENT & SEO ============ -->
+      <section class="step" data-step="12">
+        <span class="eyebrow">12 — App &amp; Discoverability</span>
+        <div class="step-head">
+          <h2>Your app, your copy, your Google ranking.</h2>
+          <span class="step-sub">Mobile app links, who writes your copy, and SEO basics.</span>
+        </div>
+
+        <fieldset class="choice-group">
+          <legend>Do you have a mobile app?</legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="radio" name="has_app" value="Yes" data-reveal="app_details_block"><span>Yes</span></label>
+            <label class="choice-tile"><input type="radio" name="has_app" value="No"><span>No — skip this section</span></label>
+          </div>
+        </fieldset>
+
+        <div class="conditional" id="app_details_block">
+          <div class="field"><label for="app_name">App name</label><input type="text" id="app_name" name="app_name"></div>
+          <div class="field-row">
+            <div class="field"><label for="play_store_url">Google Play Store link</label><input type="url" id="play_store_url" name="play_store_url" placeholder="https://"></div>
+            <div class="field"><label for="app_store_url">Apple App Store link</label><input type="url" id="app_store_url" name="app_store_url" placeholder="https://"></div>
+          </div>
+          <div class="field">
+            <label>App screenshots (up to 4)</label>
+            <div class="file-input" data-file-wrap>
+              <label class="file-btn" for="app_screenshots">Choose files</label>
+              <span class="file-name" data-file-name>No files selected</span>
+            </div>
+            <input type="file" id="app_screenshots" name="app_screenshots" hidden accept="image/*" multiple onchange="handleFileChange(this)">
+          </div>
+          <div class="field"><label for="app_description">App description / key features</label><span class="field-hint">2–3 sentences</span><textarea id="app_description" name="app_description" rows="2"></textarea></div>
+        </div>
+
+        <div class="divider"><span>Content &amp; Copy</span></div>
+
+        <div class="field">
+          <label for="disclaimers_verbatim">Any legal disclaimers to display verbatim?</label>
+          <span class="field-hint">SEBI / AMFI disclaimers — or write "Use standard template"</span>
+          <textarea id="disclaimers_verbatim" name="disclaimers_verbatim" rows="2"></textarea>
+        </div>
+
+        <div class="divider"><span>SEO &amp; Domain</span></div>
+        <div class="field">
+          <label for="domain">Website domain <span class="req">*</span></label>
+          <span class="field-hint">e.g. nextgenfincare.com — include if already purchased</span>
+          <input type="text" id="domain" name="domain" required>
+          <div class="field-error">Please enter your website domain.</div>
+        </div>
+        <div class="field">
+          <label for="target_cities">Target cities for local SEO <span class="req">*</span></label>
+          <span class="field-hint">e.g. "Gurugram, Delhi, Noida"</span>
+          <input type="text" id="target_cities" name="target_cities" required>
+          <div class="field-error">Please enter your target cities.</div>
+        </div>
+        <div class="field">
+          <label for="keywords">Top 5 search keywords you want to rank for</label>
+          <span class="field-hint">e.g. "Best mutual fund advisor in Gurugram"</span>
+          <textarea id="keywords" name="keywords" rows="2"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="ga_id">Google Analytics Measurement ID</label><input type="text" id="ga_id" name="ga_id" placeholder="G-XXXXXXXXXX"></div>
+          <div class="field"><label for="gtm_id">Google Tag Manager ID</label><input type="text" id="gtm_id" name="gtm_id" placeholder="GTM-XXXXXXX"></div>
+        </div>
+        <div class="field">
+          <label for="meta_title">Meta title for homepage</label>
+          <span class="field-hint">Max 60 characters, or write "Write for us"</span>
+          <input type="text" id="meta_title" name="meta_title" maxlength="60" oninput="updateCharCount(this,'meta_title_count',60)">
+          <div class="char-count"><span id="meta_title_count">0</span> / 60</div>
+        </div>
+        <div class="field">
+          <label for="meta_description">Meta description for homepage</label>
+          <span class="field-hint">Max 160 characters, or write "Write for us"</span>
+          <textarea id="meta_description" name="meta_description" rows="2" maxlength="160" oninput="updateCharCount(this,'meta_desc_count',160)"></textarea>
+          <div class="char-count"><span id="meta_desc_count">0</span> / 160</div>
+        </div>
+      </section>
+
+      <!-- ============ STEP 13 — LEGAL & DESIGN ============ -->
+      <section class="step" data-step="13">
+        <span class="eyebrow">13 — Legal &amp; Design</span>
+        <div class="step-head">
+          <h2>The fine print, and the finishing touches.</h2>
+          <span class="step-sub">Compliance disclosures and design preferences.</span>
+        </div>
+
+        <fieldset class="choice-group" data-required-group="true" data-group-name="disclosures" id="grp_disclosures">
+          <legend>Compliance disclosures to display <span class="req">*</span></legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="checkbox" name="disclosures" value="AMFI ARN disclaimer (standard)"><span>AMFI ARN disclaimer (standard)</span></label>
+            <label class="choice-tile"><input type="checkbox" name="disclosures" value="SEBI investor charter"><span>SEBI investor charter</span></label>
+            <label class="choice-tile"><input type="checkbox" name="disclosures" value="Risk disclosure statement"><span>Risk disclosure statement</span></label>
+            <label class="choice-tile"><input type="checkbox" name="disclosures" value="Commission / brokerage disclosure"><span>Commission / brokerage disclosure</span></label>
+            <label class="choice-tile"><input type="checkbox" name="disclosures" value="Other" data-reveal="custom_legal_block"><span>Other</span></label>
+          </div>
+          <div class="field-error">Please select at least one compliance disclosure.</div>
+        </fieldset>
+
+        <div class="field conditional" id="custom_legal_block">
+          <label for="custom_legal">Any custom legal text</label>
+          <textarea id="custom_legal" name="custom_legal" rows="2"></textarea>
+        </div>
+
+        <fieldset class="choice-group" data-required-group="true" data-group-name="privacy_policy" id="grp_privacy">
+          <legend>Privacy policy <span class="req">*</span></legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="radio" name="privacy_policy" value="Use Wylth standard privacy policy template"><span>Use Wylth standard template</span></label>
+            <label class="choice-tile"><input type="radio" name="privacy_policy" value="We will provide our own"><span>We will provide our own</span></label>
+          </div>
+          <div class="field-error">Please select a privacy policy option.</div>
+        </fieldset>
+
+        <fieldset class="choice-group">
+          <legend>Cookie consent banner</legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="radio" name="cookie_banner" value="Yes"><span>Yes — show cookie notice</span></label>
+            <label class="choice-tile"><input type="radio" name="cookie_banner" value="No"><span>No</span></label>
+          </div>
+        </fieldset>
+
+        <div class="divider"><span>Design Preferences</span></div>
+
+        <fieldset class="choice-group" data-required-group="true" data-group-name="site_structure" id="grp_structure">
+          <legend>Site structure <span class="req">*</span></legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="radio" name="site_structure" value="Single-page (all sections scroll)"><span>Single-page (all sections scroll)</span></label>
+            <label class="choice-tile"><input type="radio" name="site_structure" value="Multi-page (separate URLs per section)"><span>Multi-page (separate URLs)</span></label>
+            <label class="choice-tile"><input type="radio" name="site_structure" value="Hybrid — landing page + separate app pages"><span>Hybrid</span></label>
+          </div>
+          <div class="field-error">Please select a site structure.</div>
+        </fieldset>
+
+        <fieldset class="choice-group">
+          <legend>Dashboard / app area colour theme</legend>
+          <div class="choice-grid">
+            <label class="choice-tile"><input type="radio" name="dashboard_theme" value="Light"><span>Light (white / cream)</span></label>
+            <label class="choice-tile"><input type="radio" name="dashboard_theme" value="Dark"><span>Dark (deep navy / charcoal)</span></label>
+            <label class="choice-tile"><input type="radio" name="dashboard_theme" value="Auto"><span>Auto (follows device setting)</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="brand_elements">Brand elements to carry forward from existing materials</label>
+          <span class="field-hint">Anything from your current website / brochures / presentations</span>
+          <textarea id="brand_elements" name="brand_elements" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label for="avoid_elements">Any UI elements or styles to explicitly avoid</label>
+          <input type="text" id="avoid_elements" name="avoid_elements">
+        </div>
+        <div class="field">
+          <label for="anything_else">Anything else we should know?</label>
+          <span class="field-hint">Special integrations, custom pages, phased launch plan, etc.</span>
+          <textarea id="anything_else" name="anything_else" rows="3"></textarea>
+        </div>
+      </section>
+
+      <!-- ============ STEP 14 — FILES CHECKLIST & REVIEW ============ -->
+      <section class="step" data-step="14">
+        <span class="eyebrow">14 — Files &amp; Review</span>
+        <div class="step-head">
+          <h2>Almost there.</h2>
+          <span class="step-sub">Tick off what you have ready, then submit.</span>
+        </div>
+
+        <p style="font:500 13.8px/1.6 'Inter';color:var(--muted);margin-bottom:14px;">Anything you couldn't attach inline above, email separately to <a href="mailto:support@wylth.com">support@wylth.com</a> or share with your RM — name files clearly, e.g. <em style="font-style:italic;">logo_primary.png</em>, <em style="font-style:italic;">advisor_headshot.jpg</em>, <em style="font-style:italic;">award_1_bse.png</em>.</p>
+
+        <ul class="checklist">
+          <li><label><input type="checkbox" name="checklist" value="Logo"><span>Logo — high-res PNG + SVG</span></label></li>
+          <li><label><input type="checkbox" name="checklist" value="Headshots"><span>Advisor headshot(s) — named by person</span></label></li>
+          <li><label><input type="checkbox" name="checklist" value="Office photo"><span>Office / team photo</span></label></li>
+          <li><label><input type="checkbox" name="checklist" value="Award files"><span>Award logos / certificates</span></label></li>
+          <li><label><input type="checkbox" name="checklist" value="App screenshots"><span>App screenshots</span></label></li>
+          <li><label><input type="checkbox" name="checklist" value="Testimonial photos"><span>Client testimonial photos (with consent)</span></label></li>
+          <li><label><input type="checkbox" name="checklist" value="Brand guidelines"><span>Existing brand guidelines (if any)</span></label></li>
+          <li><label><input type="checkbox" name="checklist" value="Current site URL"><span>Current website URL (for reference)</span></label></li>
+        </ul>
+
+        <div class="field">
+          <label for="current_website_url">Current website URL (for reference)</label>
+          <input type="url" id="current_website_url" name="current_website_url" placeholder="https://">
+        </div>
+
+        <div class="info-note" style="margin-top:6px;">
+          Once submitted, Wylth Studio will review your inputs and share a build timeline within 48 hours. Questions in the meantime? Your RM is just a message away, or reach us at <a href="mailto:support@wylth.com">support@wylth.com</a> / <a href="tel:+918104468462">8104468462</a>.
+        </div>
+      </section>
+
+      <div class="card-foot">
+        <span class="marker">WYLTH STUDIO <span class="no" id="cardFootNo">Nº 01 / 14</span></span>
+        <span class="pill">CLIENT INTAKE</span>
+      </div>
+
+    </form>
+  </div>
+</main>
+
+<div class="nav-footer">
+  <div class="nav-footer-inner">
+    <button type="button" class="btn-ghost" id="backBtn" onclick="goBack()" disabled>Back</button>
+    <span class="nav-hint" style="display:flex;align-items:center;gap:10px;">
+      <span id="savingIndicator" style="font:italic 400 12.5px 'Fraunces';color:var(--muted);">Saved automatically — close anytime, resume later.</span>
+      <button type="button" class="btn-text" onclick="document.getElementById('resumeCodeOverlay').classList.add('show')" style="font-size:11.5px;">Have a code?</button>
+    </span>
+    <button type="button" class="btn-primary" id="nextBtn" onclick="goNext()">Continue</button>
+  </div>
+</div>
+
+<!-- ============ RESUME OVERLAY (local draft found) ============ -->
+<div class="overlay" id="resumeOverlay">
+  <div class="overlay-card">
+    <div class="overlay-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 1 0 9-9" stroke="#00BAB2" stroke-width="2" stroke-linecap="round"/><path d="M3 4v8h8" stroke="#00BAB2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2>Welcome <em class="t">back.</em></h2>
+    <p id="resumeMessage">We found responses you started earlier. Pick up where you left off, or start a fresh form.</p>
+    <div class="overlay-actions row">
+      <button type="button" class="btn-primary" onclick="resumeDraft()">Resume where I left off</button>
+      <button type="button" class="btn-ghost" onclick="discardDraft()">Start a new form</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RESUME BY CODE OVERLAY ============ -->
+<div class="overlay" id="resumeCodeOverlay">
+  <div class="overlay-card">
+    <div class="overlay-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M15 7h3a5 5 0 010 10h-3m-6 0H6A5 5 0 016 7h3m-1 5h8" stroke="#00978F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2>Enter your <em class="t">resume code.</em></h2>
+    <p>Paste the 8-character code from your earlier session to continue where you left off.</p>
+    <div class="field" style="margin-top:20px;text-align:left;">
+      <label for="resumeCodeInput" style="font:600 13px 'Inter';color:var(--charcoal);display:block;margin-bottom:6px;">Your resume code</label>
+      <input type="text" id="resumeCodeInput" placeholder="WS-XXXXXX" maxlength="10"
+        style="text-transform:uppercase;letter-spacing:.18em;font-size:18px;text-align:center;"
+        oninput="this.value=this.value.toUpperCase();document.getElementById('resumeCodeError').style.display='none'">
+      <div id="resumeCodeError" style="display:none;color:var(--rust);font:600 12.5px 'Inter';margin-top:7px;">Code not found. Please check and try again.</div>
+    </div>
+    <div class="overlay-actions row" style="margin-top:16px;">
+      <button type="button" class="btn-primary" id="loadCodeBtn" onclick="loadByCode()">Load my progress</button>
+      <button type="button" class="btn-ghost" onclick="document.getElementById('resumeCodeOverlay').classList.remove('show')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SAVE CODE TOAST ============ -->
+<div id="saveToastEl" style="
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--charcoal);color:#fff;border-radius:4px;padding:14px 20px;
+  font:500 13px 'Inter';display:flex;align-items:center;gap:12px;
+  box-shadow:0 8px 24px rgba(48,48,47,.25);z-index:400;
+  opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#00BAB2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>Draft saved — your code: <strong id="toastCode" style="color:#00BAB2;letter-spacing:.12em;font-family:'Fraunces';font-size:15px;"></strong></span>
+  <button onclick="copyResumeCode()" style="background:rgba(255,255,255,.12);border:none;color:#fff;font:600 11px 'Inter';padding:5px 10px;border-radius:2px;cursor:pointer;letter-spacing:.06em;pointer-events:all;">COPY</button>
+</div>
+
+<!-- ============ SUCCESS SCREEN ============ -->
+<div class="overlay" id="successScreen">
+  <div class="overlay-card">
+    <div class="overlay-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#00978F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2>Thank you for your <em class="t">trust.</em></h2>
+    <p>Thank you for your valuable inputs — this will help us build you a stellar growth engine.</p>
+    <div class="success-note">
+      <strong>What happens next:</strong> Wylth Studio will review your inputs and share a build timeline within 48 hours.
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+     WYLTH STUDIO — CLIENT INTAKE
+     Auto-save → Vercel API → Airtable (server-side, no CORS issues)
+     Resume: automatic on same browser, or via code on new device
+  ============================================================ */
+
+  const LOCAL_KEY    = 'wylth_session_v3';   // stores { resumeCode, recordId }
+
+  /* ---- Step machinery ---- */
+  const steps      = Array.from(document.querySelectorAll('.step'));
+  const totalSteps = steps.length;
+  let currentIndex = 0;
+  let maxReached   = 0;
+
+  const stepNames = [
+    'Brand & Identity','Regulatory & Credentials','Advisor Profile','Business Metrics',
+    'Awards & Recognition','Contact & Social','Products & Platforms','Hero & Homepage',
+    'Engagement Tools','Investment Baskets','Testimonials & Story','App & Discoverability',
+    'Legal & Design','Files & Review'
+  ];
+
+  const steprailEl = document.getElementById('steprail');
+  steps.forEach((s, i) => {
+    const n = document.createElement('div');
+    n.className = 'n';
+    n.textContent = String(i + 1).padStart(2, '0');
+    n.dataset.index = i;
+    n.addEventListener('click', () => { if (i <= maxReached) renderStep(i); });
+    steprailEl.appendChild(n);
+  });
+
+  function renderStep(i) {
+    steps[currentIndex].classList.remove('active');
+    currentIndex = i;
+    steps[currentIndex].classList.add('active');
+    if (currentIndex > maxReached) maxReached = currentIndex;
+    updateChrome();
+    document.getElementById('errorBanner').classList.remove('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateChrome() {
+    const pct = Math.round((currentIndex + 1) / totalSteps * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progress').style.width = pct + '%';
+    document.getElementById('progLab').textContent = stepNames[currentIndex];
+    document.getElementById('progVal').textContent = pct + '%';
+    document.getElementById('progStep').textContent = 'STEP ' + (currentIndex + 1) + ' OF ' + totalSteps;
+    const remaining = totalSteps - (currentIndex + 1);
+    document.getElementById('progRemain').textContent = remaining > 0 ? (remaining + ' to go.') : 'Last step.';
+    document.getElementById('cardFootNo').textContent = 'Nº ' + String(currentIndex + 1).padStart(2, '0') + ' / ' + totalSteps;
+    document.getElementById('backBtn').disabled = currentIndex === 0;
+    document.getElementById('nextBtn').textContent = currentIndex === totalSteps - 1 ? 'Submit Questionnaire' : 'Continue';
+    document.querySelectorAll('.steprail .n').forEach((d, idx) => {
+      d.classList.remove('active', 'completed');
+      if (idx === currentIndex) d.classList.add('active');
+      else if (idx <= maxReached) d.classList.add('completed');
+    });
+    triggerSave();
+  }
+
+  function goBack() { if (currentIndex > 0) renderStep(currentIndex - 1); }
+
+  function goNext() {
+    const ok = validateStep(steps[currentIndex]);
+    if (!ok) { document.getElementById('errorBanner').classList.add('show'); return; }
+    document.getElementById('errorBanner').classList.remove('show');
+    if (currentIndex === totalSteps - 1) { submitForm(); } else { renderStep(currentIndex + 1); }
+  }
+
+  function validateStep(stepEl) {
+    let valid = true, firstInvalid = null;
+    stepEl.querySelectorAll('.field').forEach(f => {
+      const input = f.querySelector('input[required], textarea[required]');
+      if (!input) { f.classList.remove('invalid'); return; }
+      const fieldValid = input.type === 'file' ? (input.files && input.files.length > 0) : input.value.trim().length > 0;
+      if (fieldValid) { f.classList.remove('invalid'); }
+      else { f.classList.add('invalid'); valid = false; if (!firstInvalid) firstInvalid = f; }
+    });
+    stepEl.querySelectorAll('fieldset.choice-group[data-required-group="true"]').forEach(g => {
+      const min = parseInt(g.dataset.min || '1', 10);
+      const checkedCount = g.querySelectorAll('input:checked').length;
+      if (checkedCount >= min) { g.classList.remove('invalid'); }
+      else { g.classList.add('invalid'); valid = false; if (!firstInvalid) firstInvalid = g; }
+    });
+    if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return valid;
+  }
+
+  function handleFileChange(input) {
+    const wrap = input.previousElementSibling;
+    const nameSpan = wrap.querySelector('[data-file-name]');
+    if (input.files && input.files.length > 0) {
+      nameSpan.textContent = Array.from(input.files).map(f => f.name).join(', ');
+      nameSpan.classList.add('has-file');
+    } else {
+      nameSpan.textContent = input.multiple ? 'No files selected' : 'No file selected';
+      nameSpan.classList.remove('has-file');
+    }
+    const field = input.closest('.field');
+    if (field) field.classList.remove('invalid');
+  }
+
+  function updateSwatch(input, swatchId) {
+    const val = input.value.trim();
+    const swatch = document.getElementById(swatchId);
+    swatch.style.background = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(val)
+      ? val : 'repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 10px 10px';
+  }
+
+  function updateCharCount(el, countId) {
+    document.getElementById(countId).textContent = el.value.length;
+  }
+
+  document.querySelectorAll('.choice-tile input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      if (inp.type === 'radio') {
+        document.querySelectorAll('input[name="' + inp.name + '"]').forEach(sib => {
+          sib.closest('.choice-tile').classList.toggle('selected', sib.checked);
+        });
+      } else {
+        inp.closest('.choice-tile').classList.toggle('selected', inp.checked);
+      }
+      const group = inp.closest('.choice-group');
+      if (group) group.classList.remove('invalid');
+      evaluateConditionals();
+    });
+  });
+
+  function evaluateConditionals() {
+    document.querySelectorAll('[data-reveal]').forEach(trigger => {
+      const target = document.getElementById(trigger.dataset.reveal);
+      if (!target) return;
+      target.classList.toggle('show', !!trigger.checked);
+    });
+  }
+
+  document.querySelectorAll('.expander-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const block = document.getElementById(btn.dataset.target);
+      const isOpen = block.classList.toggle('open');
+      btn.textContent = isOpen
+        ? btn.textContent.replace('+ Add', '− Hide')
+        : btn.textContent.replace('− Hide', '+ Add');
+    });
+  });
+
+  /* ============================================================
+     SERIALIZE / DESERIALIZE
+  ============================================================ */
+  function serializeForm() {
+    const data = {};
+    document.getElementById('intakeForm').querySelectorAll('input, textarea, select').forEach(el => {
+      if (!el.name || el.type === 'file') return;
+      if (el.type === 'checkbox') {
+        if (!data[el.name]) data[el.name] = [];
+        if (el.checked) data[el.name].push(el.value);
+      } else if (el.type === 'radio') {
+        if (el.checked) data[el.name] = el.value;
+      } else {
+        if (el.value) data[el.name] = el.value;
+      }
+    });
+    return data;
+  }
+
+  function deserializeForm(values) {
+    const form = document.getElementById('intakeForm');
+    Object.keys(values).forEach(name => {
+      const val = values[name];
+      let els;
+      try { els = form.querySelectorAll('[name="' + name.replace(/"/g, '\\"') + '"]'); } catch (e) { return; }
+      if (!els.length) return;
+      const first = els[0];
+      if (first.type === 'checkbox') {
+        const arr = Array.isArray(val) ? val : [val];
+        els.forEach(el => { el.checked = arr.includes(el.value); });
+      } else if (first.type === 'radio') {
+        els.forEach(el => { el.checked = (el.value === val); });
+      } else if (first.type !== 'file') {
+        first.value = val;
+      }
+    });
+    // Sync UI
+    document.querySelectorAll('.choice-tile input').forEach(inp => {
+      inp.closest('.choice-tile').classList.toggle('selected', inp.checked);
+    });
+    document.querySelectorAll('.expander-block').forEach(block => {
+      const filled = Array.from(block.querySelectorAll('input,textarea,select')).some(el => {
+        if (el.type === 'file') return false;
+        if (el.type === 'checkbox' || el.type === 'radio') return el.checked;
+        return el.value && el.value.trim().length > 0;
+      });
+      if (filled) {
+        block.classList.add('open');
+        const btn = document.querySelector('.expander-btn[data-target="' + block.id + '"]');
+        if (btn && !btn.textContent.includes('Hide')) btn.textContent = btn.textContent.replace('+ Add', '− Hide');
+      }
+    });
+    evaluateConditionals();
+    const mt = document.getElementById('meta_title'); if (mt) updateCharCount(mt, 'meta_title_count');
+    const md = document.getElementById('meta_description'); if (md) updateCharCount(md, 'meta_desc_count');
+  }
+
+  /* ============================================================
+     AUTO-SAVE → /api/draft-save
+  ============================================================ */
+  let session = (() => {
+    try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || {}; } catch { return {}; }
+  })();
+  // session = { resumeCode, recordId }
+
+  let saveTimer   = null;
+  let isSaving    = false;
+  let toastTimer  = null;
+  let pendingSave = false;
+
+  function setIndicator(msg) {
+    const el = document.getElementById('savingIndicator');
+    if (el) el.textContent = msg;
+  }
+
+  function showSavedToast(code) {
+    const el = document.getElementById('saveToastEl');
+    if (!el) return;
+    document.getElementById('toastCode').textContent = code;
+    el.style.opacity = '1';
+    el.style.transform = 'translateX(-50%) translateY(0)';
+    el.style.pointerEvents = 'all';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(-50%) translateY(20px)';
+      el.style.pointerEvents = 'none';
+    }, 4000);
+  }
+
+  function copyResumeCode() {
+    if (session.resumeCode) navigator.clipboard.writeText(session.resumeCode).catch(() => {});
+    const btn = document.querySelector('#saveToastEl button');
+    if (btn) { btn.textContent = 'COPIED!'; setTimeout(() => btn.textContent = 'COPY', 2000); }
+  }
+
+  function triggerSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSave, 1500);
+  }
+
+  async function doSave() {
+    if (isSaving) { pendingSave = true; return; }
+    isSaving = true;
+    setIndicator('Saving…');
+    try {
+      const body = {
+        formData:     serializeForm(),
+        currentIndex: currentIndex,
+        maxReached:   maxReached,
+        recordId:     session.recordId || null,
+      };
+      const res  = await fetch('/api/draft-save', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        session.recordId   = data.recordId;
+        session.resumeCode = data.resumeCode || session.resumeCode;
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(session));
+        setIndicator('Draft saved — resume with code: ' + session.resumeCode);
+        showSavedToast(session.resumeCode);
+      } else {
+        setIndicator('Save failed — will retry…');
+      }
+    } catch {
+      setIndicator('Offline — will sync when reconnected.');
+    }
+    isSaving = false;
+    if (pendingSave) { pendingSave = false; doSave(); }
+  }
+
+  // Listen to all form changes
+  document.getElementById('intakeForm').addEventListener('input',  triggerSave);
+  document.getElementById('intakeForm').addEventListener('change', triggerSave);
+
+  /* ============================================================
+     AUTO-RESUME ON LOAD
+     1. Same browser → session in localStorage → auto-load silently
+     2. New device   → user enters code manually
+  ============================================================ */
+  function timeAgo(ts) {
+    const mins = Math.round((Date.now() - ts) / 60000);
+    if (mins < 1)  return 'moments ago';
+    if (mins < 60) return mins + ' minute' + (mins === 1 ? '' : 's') + ' ago';
+    const hrs = Math.round(mins / 60);
+    if (hrs < 24)  return hrs + ' hour' + (hrs === 1 ? '' : 's') + ' ago';
+    return Math.round(hrs / 24) + ' day' + (Math.round(hrs/24) === 1 ? '' : 's') + ' ago';
+  }
+
+  async function init() {
+    // If we have a recordId stored locally, auto-load immediately
+    if (session.recordId && session.resumeCode) {
+      try {
+        const res  = await fetch('/api/draft-load?code=' + encodeURIComponent(session.resumeCode));
+        const data = await res.json();
+        if (res.ok && data.payload && data.payload.values && Object.keys(data.payload.values).length > 0) {
+          // Show resume prompt with time info
+          const ago = timeAgo(data.payload.savedAt || Date.now());
+          document.getElementById('resumeMessage').textContent =
+            'You left off on Step ' + ((data.payload.currentIndex || 0) + 1) +
+            ' — saved ' + ago + '. Resume where you left off?';
+          window.__pendingDraft = { ...data.payload, recordId: data.recordId };
+          document.getElementById('resumeOverlay').classList.add('show');
+          return;
+        }
+      } catch { /* network issue — start fresh */ }
+    }
+    updateChrome();
+  }
+
+  function resumeDraft() {
+    const d = window.__pendingDraft;
+    document.getElementById('resumeOverlay').classList.remove('show');
+    if (!d) { updateChrome(); return; }
+    session.recordId   = d.recordId;
+    session.resumeCode = d.resumeCode || session.resumeCode;
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(session));
+    deserializeForm(d.values || {});
+    maxReached   = Math.min(d.maxReached || 0, totalSteps - 1);
+    steps[currentIndex].classList.remove('active');
+    currentIndex = Math.min(d.currentIndex || 0, totalSteps - 1);
+    steps[currentIndex].classList.add('active');
+    updateChrome();
+  }
+
+  function discardDraft() {
+    document.getElementById('resumeOverlay').classList.remove('show');
+    session = {};
+    localStorage.removeItem(LOCAL_KEY);
+    updateChrome();
+  }
+
+  /* ---- Resume by code (manual — cross-device) ---- */
+  async function loadByCode() {
+    const code = (document.getElementById('resumeCodeInput').value || '').trim().toUpperCase();
+    if (!code) return;
+    const btn  = document.getElementById('loadCodeBtn');
+    btn.disabled = true; btn.textContent = 'Loading…';
+    document.getElementById('resumeCodeError').style.display = 'none';
+    try {
+      const res  = await fetch('/api/draft-load?code=' + encodeURIComponent(code));
+      const data = await res.json();
+      if (!res.ok || !data.payload) {
+        document.getElementById('resumeCodeError').style.display = 'block';
+        btn.disabled = false; btn.textContent = 'Load my progress';
+        return;
+      }
+      document.getElementById('resumeCodeOverlay').classList.remove('show');
+      session.recordId   = data.recordId;
+      session.resumeCode = code;
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(session));
+      deserializeForm(data.payload.values || {});
+      maxReached   = Math.min(data.payload.maxReached || 0, totalSteps - 1);
+      steps[currentIndex].classList.remove('active');
+      currentIndex = Math.min(data.payload.currentIndex || 0, totalSteps - 1);
+      steps[currentIndex].classList.add('active');
+      updateChrome();
+    } catch {
+      document.getElementById('resumeCodeError').style.display = 'block';
+    }
+    btn.disabled = false; btn.textContent = 'Load my progress';
+  }
+
+  /* ============================================================
+     FINAL SUBMIT → /api/submit
+  ============================================================ */
+  async function submitForm() {
+    const submitBtn = document.getElementById('nextBtn');
+    submitBtn.disabled = true; submitBtn.textContent = 'Submitting…';
+    try {
+      const res  = await fetch('/api/submit', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({
+          formData:   serializeForm(),
+          recordId:   session.recordId || null,
+          resumeCode: session.resumeCode || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(JSON.stringify(data.error));
+      localStorage.removeItem(LOCAL_KEY);
+      document.getElementById('successScreen').classList.add('show');
+    } catch (e) {
+      submitBtn.disabled = false; submitBtn.textContent = 'Submit Questionnaire';
+      alert('Submission failed. Please try again or contact Wylth Studio.\n\n' + e.message);
+    }
+  }
+
+  /* ---- kick off ---- */
+  init();
+</script>
+
+</body>
+</html>
