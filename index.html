@@ -1455,18 +1455,48 @@
     return valid;
   }
 
-  function handleFileChange(input) {
+  // Track uploaded file URLs: { fieldName: url } (or array for multi)
+  const uploadedFiles = {};
+
+  async function handleFileChange(input) {
     const wrap = input.previousElementSibling;
     const nameSpan = wrap.querySelector('[data-file-name]');
-    if (input.files && input.files.length > 0) {
-      nameSpan.textContent = Array.from(input.files).map(f => f.name).join(', ');
-      nameSpan.classList.add('has-file');
-    } else {
+    const field = input.closest('.field');
+
+    if (!input.files || input.files.length === 0) {
       nameSpan.textContent = input.multiple ? 'No files selected' : 'No file selected';
       nameSpan.classList.remove('has-file');
+      return;
     }
-    const field = input.closest('.field');
+
+    // Show filenames immediately
+    nameSpan.textContent = Array.from(input.files).map(f => f.name).join(', ');
+    nameSpan.classList.add('has-file');
     if (field) field.classList.remove('invalid');
+
+    // Upload each file to Cloudinary via our API
+    nameSpan.textContent += ' — uploading…';
+    try {
+      const urls = [];
+      for (const file of input.files) {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('upload_preset', 'wylth_intake');
+        const res  = await fetch('/api/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          urls.push(data.url);
+        } else {
+          throw new Error(data.error || 'Upload failed');
+        }
+      }
+      // Store URL(s)
+      uploadedFiles[input.name] = input.multiple ? urls : urls[0];
+      nameSpan.textContent = Array.from(input.files).map(f => f.name).join(', ') + ' ✓ uploaded';
+    } catch (e) {
+      nameSpan.textContent = Array.from(input.files).map(f => f.name).join(', ') + ' ✗ upload failed';
+      console.error('File upload error:', e);
+    }
   }
 
   function updateSwatch(input, swatchId) {
@@ -1751,6 +1781,18 @@
   ============================================================ */
   async function submitForm() {
     const submitBtn = document.getElementById('nextBtn');
+
+    // Check if any files are still uploading
+    const pendingUploads = Array.from(document.querySelectorAll('input[type="file"]')).filter(inp => {
+      if (!inp.files || inp.files.length === 0) return false;
+      // Has files selected but no URL stored yet
+      return !uploadedFiles[inp.name];
+    });
+    if (pendingUploads.length > 0) {
+      alert('Please wait — ' + pendingUploads.length + ' file(s) are still uploading.');
+      return;
+    }
+
     submitBtn.disabled = true; submitBtn.textContent = 'Submitting…';
     try {
       const res  = await fetch('/api/submit', {
@@ -1758,6 +1800,7 @@
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({
           formData:   serializeForm(),
+          fileUrls:   uploadedFiles,
           recordId:   session.recordId || null,
           resumeCode: session.resumeCode || null,
         }),
