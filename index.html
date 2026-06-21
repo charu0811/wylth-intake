@@ -1578,10 +1578,11 @@
   })();
   // session = { resumeCode, recordId }
 
-  let saveTimer   = null;
-  let isSaving    = false;
-  let toastTimer  = null;
-  let pendingSave = false;
+  let saveTimer    = null;
+  let isSaving     = false;
+  let toastTimer   = null;
+  let pendingSave  = false;
+  let toastShown   = false; // only show toast once — when code is first created
 
   function setIndicator(msg) {
     const el = document.getElementById('savingIndicator');
@@ -1589,6 +1590,9 @@
   }
 
   function showSavedToast(code) {
+    // Only pop up once per session (when the resume code is first generated)
+    if (toastShown) return;
+    toastShown = true;
     const el = document.getElementById('saveToastEl');
     if (!el) return;
     document.getElementById('toastCode').textContent = code;
@@ -1600,7 +1604,7 @@
       el.style.opacity = '0';
       el.style.transform = 'translateX(-50%) translateY(20px)';
       el.style.pointerEvents = 'none';
-    }, 4000);
+    }, 6000);
   }
 
   function copyResumeCode() {
@@ -1618,6 +1622,7 @@
     if (isSaving) { pendingSave = true; return; }
     isSaving = true;
     setIndicator('Saving…');
+    const isFirstSave = !session.recordId;
     try {
       const body = {
         formData:     serializeForm(),
@@ -1635,8 +1640,10 @@
         session.recordId   = data.recordId;
         session.resumeCode = data.resumeCode || session.resumeCode;
         localStorage.setItem(LOCAL_KEY, JSON.stringify(session));
-        setIndicator('Draft saved — resume with code: ' + session.resumeCode);
-        showSavedToast(session.resumeCode);
+        // Quietly update footer — no popup on routine saves
+        setIndicator('Auto-saved · code: ' + session.resumeCode);
+        // Toast only fires once: when the resume code is first assigned
+        if (isFirstSave) showSavedToast(session.resumeCode);
       } else {
         setIndicator('Save failed — will retry…');
       }
